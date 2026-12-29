@@ -37,3 +37,23 @@ Noto Sans Devanagari Regular, Chrome `159.0.8154.113` (see generated manifest in
 - [A prior Devanagari OCR comparison](https://github.com/proustpunk/test_ocr_nepali_learn) already evaluates synthetic recognition. The added focus here is page-level query expectations on matched native and scan fixtures, including an absent-query check.
 
 Good next contributions are small, synthetic reproductions of actual search failures: font substitutions, more numeral neighbors, ligatures and vowel signs, PDF generations that scramble reading order, or exam-style two-column layouts with fabricated text. Do not submit private notes or scans.
+
+## Same-page hybrid regression
+
+A PDF page can have *some* selectable text even when its main content is an image. This extra case places the synthetic Nepali body in an image and puts the selectable English marker `Archive page A-017` in the footer. It checks literal search hits in two distinct page regions:
+
+- **Before OCR:** the English footer appears exactly once; the three Nepali body queries cannot be found in the text layer.
+- **After successful mixed-page OCR:** all three Nepali body queries appear once in the body, the English footer still appears exactly once in the footer, and the wrong serial number `१२९` remains absent.
+
+Generate the Nepali fixtures first, then run:
+
+```sh
+python hybrid.py generate
+python hybrid.py inspect fixtures/nepali/hybrid.pdf --stage before
+ocrmypdf -l nep+eng --redo-ocr --output-type pdf --optimize 0 fixtures/nepali/hybrid.pdf fixtures/nepali/hybrid-redo.pdf
+python hybrid.py inspect fixtures/nepali/hybrid-redo.pdf --stage after
+```
+
+Install OCRmyPDF and ensure both Tesseract languages are available in your normal tessdata folder. If you set a custom `TESSDATA_PREFIX`, it must also include Tesseract configuration files for tools that use hOCR. OCRmyPDF already [supports mixed-content re-OCR](https://github.com/ocrmypdf/OCRmyPDF/blob/main/docs/advanced.md); `--redo-ocr` is the spelling supported by the tested version (16.11.1), while recent versions document `--mode redo`. This kit verifies the resulting search behavior rather than replacing OCRmyPDF. Its [mixed-content discussion](https://github.com/ocrmypdf/OCRmyPDF/issues/258) explains why even a typed page number matters.
+
+Reference run using OCRmyPDF 16.11.1 and Tesseract 5.5.1: **10/10 before and 10/10 after** with redo; **7/10** after skip mode, which preserved the digital marker but missed all three raster-body phrases. Results are specific to this synthetic fixture. The checker does not rewrite or repair existing PDFs; only run the example OCR command on the generated fixture.
