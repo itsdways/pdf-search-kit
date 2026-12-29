@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF searchability check</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main>
+<p class="kicker">PDF SEARCH KIT · LOCAL TOOL</p>
+<h1>Which pages are searchable?</h1>
+<p>Check whether the main content has an embedded text layer, or could be an image that needs OCR.</p>
+<div class="zone" id="zone"><label for="file">Choose a PDF</label><input id="file" type="file" accept=".pdf,application/pdf">
+<p>Or drop a PDF here. Up to 25 MiB and 300 pages.</p></div>
+<p role="status" id="status">Your file stays on this computer. Nothing is saved or sent online.</p>
+<div id="results" hidden>
+<h2>Page-by-page results</h2>
+<p>Raster coverage and text location are clues, not guarantees. Try searching a phrase from any flagged page.</p>
+<div class="table"><table><thead><tr><th scope="col">Page</th><th scope="col">Signal</th><th scope="col">Text words</th><th scope="col">What this means</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+</main></body></html>

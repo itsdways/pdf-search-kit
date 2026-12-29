@@ -32,3 +32,19 @@ MIT licensed. Bug reports and contributed cases should include only synthetic, s
 ## Nepali smoke benchmark
 
 See [NEPALI.md](NEPALI.md) for native and raster-only Nepali fixtures, NFC-aware CER, and page-level query checks.
+
+## Check a PDF on your own computer
+
+The **searchability checker** is a local, read-only tool for PDFs you already own. It flags likely image-only pages and pages where only a header or footer is extractable. It does not make changes, add OCR or test relevance in a particular document app.
+
+```sh
+# In your existing virtual environment, install the additional PDF engine:
+python -m pip install -r requirements-nepali.txt
+python searchability_server.py
+```
+
+Open the printed `http://127.0.0.1:…` address if your browser does not open automatically. Choose or drop one PDF (up to 25 MiB, 300 pages). A shell-only option is `python check_searchability.py file.pdf`, which prints the same page-level signals as JSON. For a wholly synthetic sample, run `python test_searchability.py --write-demo search-demo.pdf`; do not commit your own PDFs. Stop the local server with Ctrl+C.
+
+The browser passes the PDF to the Python process **on the same machine** over loopback. The checker does not send it online, save a copy, log uploaded contents, or include document text in the report. Use it only with documents you trust. Dependency installation requires internet access; normal use does not. Password-protected PDFs are not supported.
+
+Raster coverage is an approximation based on image rectangles. The checker looks at extractable Unicode letters and numbers and where they sit on the page. It cannot guarantee OCR quality, distinguish all diagrams from scans, assess transparent/outlined text reliably, or tell whether an app indexes a given phrase. Large images with usable body text are reported as mixed, and sparse or ambiguous pages as uncertain. Verify important pages by searching a phrase from the body in your usual viewer. See [PyMuPDF page APIs](https://pymupdf.readthedocs.io/en/latest/page.html) for the extraction primitives.
