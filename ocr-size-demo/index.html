@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR Size Check</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{max-width:48rem;margin:auto;padding:2rem 1.25rem}h1{line-height:1.1}p{max-width:65ch}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem}label{display:grid;gap:.4rem}input,button,select{font:inherit;padding:.55rem;border:1px solid #888;border-radius:.4rem}button{cursor:pointer}output{display:block;margin:1.4rem 0;background:color-mix(in srgb,currentColor 8%,transparent);padding:1rem;border-radius:.6rem}small{opacity:.8}
+</style>
+<h1>OCR Size Check</h1>
+<p>Estimate how many pixels remain in small lettering after a full-page scan is scaled to an OCR detector's size limit. No uploads. The result is a geometric estimate, not recognition accuracy.</p>
+<label>Sheet preset<select id="preset"><option>A0</option><option>A4</option><option>US Letter</option></select></label>
+<form id="config">
+<label>Width (mm)<input id="w" type="number" required min=".000001" step="any" value="841"></label>
+<label>Height (mm)<input id="h" type="number" required min=".000001" step="any" value="1189"></label>
+<label>Render DPI<input id="render" type="number" required min=".000001" step="any" value="216"></label>
+<label>Detector cap, longest side (px)<input id="cap" type="number" required min=".000001" step="any" value="2000"></label>
+<label>Known full-page source cap (px, optional)<input id="source" type="number" min=".000001" step="any" placeholder="Unknown"></label>
+<label>Text height (mm)<input id="size" type="number" required min=".000001" step="any" value="2.5"></label>
+<label>Review threshold (px)<input id="floor" type="number" required min=".000001" step="any" value="10"></label>
+</form>
+<output id="result" aria-live="polite"></output>
+<p><small>Assumes aspect-preserving whole-page scaling, without upscaling beyond known source sampling. Your engine may tile, pad or process regions differently. Verify the actual detector configuration, and compare a cropped region at higher resolution. Script and inputs stay in your browser.</small></p>
+<script>
+const byId=id=>document.getElementById(id);
+function estimate(){
+ const read=id=>byId(id).valueAsNumber;
+ if(!byId('config').checkValidity()){
+   byId('result').textContent='Enter positive finite values.';return;
+ }
+ const long=Math.max(read('w'),read('h'));
+ const limits=[['render',read('render')/25.4],['detector',read('cap')/long]];
+ if(byId('source').value)limits.push(['source',read('source')/long]);
+ const density=Math.min(...limits.map(x=>x[1]));
+ const px=density*read('size');
+ if(!Number.isFinite(px)||!Number.isFinite(density*25.4)||density<=0){
+   byId('result').textContent='Values outside supported numeric range.';return;
+ }
+ const constrained=limits.filter(([,v])=>Math.abs(v-density)<=1e-9*Math.max(v,density)).map(([name])=>name);
+ byId('result').textContent=(px<read('floor')?'Review: ':'Above chosen threshold: ')+px.toFixed(2)+' px estimated text height; '+(25.4*density).toFixed(2)+' effective DPI. Limited by '+constrained.join(', ')+'.';
+}
+byId('preset').addEventListener('change',e=>{
+ const sizes={A0:[841,1189],A4:[210,297],'US Letter':[215.9,279.4]}[e.target.value];
+ byId('w').value=sizes[0];byId('h').value=sizes[1];estimate();
+});
+byId('config').addEventListener('input',estimate);
+byId('config').addEventListener('submit',e=>{e.preventDefault();estimate()});
+estimate();
+</script>
+</html>
