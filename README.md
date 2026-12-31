@@ -48,3 +48,7 @@ Open the printed `http://127.0.0.1:…` address if your browser does not open au
 The browser passes the PDF to the Python process **on the same machine** over loopback. The checker does not send it online, save a copy, log uploaded contents, or include document text in the report. Use it only with documents you trust. Dependency installation requires internet access; normal use does not. Password-protected PDFs are not supported.
 
 Raster coverage is an approximation based on image rectangles. The checker looks at extractable Unicode letters and numbers and where they sit on the page. It cannot guarantee OCR quality, distinguish all diagrams from scans, assess transparent/outlined text reliably, or tell whether an app indexes a given phrase. Large images with usable body text are reported as mixed, and sparse or ambiguous pages as uncertain. Verify important pages by searching a phrase from the body in your usual viewer. See [PyMuPDF page APIs](https://pymupdf.readthedocs.io/en/latest/page.html) for the extraction primitives.
+
+## Semantic text in Nepali PDFs
+
+See [ACTUALTEXT.md](ACTUALTEXT.md) for original tiny marked-content PDFs and a reproducible cross-reader comparison of Unicode semantic text, independent of OCR or font shaping.
